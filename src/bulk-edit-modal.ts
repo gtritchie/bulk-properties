@@ -106,7 +106,7 @@ class PropertyValueSuggest extends AbstractInputSuggest<string> {
 		value: string,
 		evt: MouseEvent | KeyboardEvent,
 	): void {
-		if (evt.instanceOf(MouseEvent)) {
+		if (!("key" in evt)) {
 			this.didSelect = true;
 		}
 		this.setValue("");
