@@ -1,4 +1,4 @@
-import {Plugin, TFile} from "obsidian";
+import {Plugin, requireApiVersion, TExternalFile, TFile} from "obsidian";
 import {BulkPropertiesSettingTab, BulkPropertiesSettings, DEFAULT_SETTINGS} from "./settings";
 import {PROPERTY_TYPES} from "./property-types";
 import {BulkEditModal} from "./bulk-edit-modal";
@@ -75,6 +75,10 @@ export default class BulkPropertiesPlugin extends Plugin {
 		this.registerEvent(
 			this.app.workspace.on("file-menu", (menu, file) => {
 				if (!(file instanceof TFile) || file.extension !== "md") return;
+				// Notes opened from outside the vault are also TFiles, and
+				// selecting one would write to it. The class does not exist
+				// before 1.14.4, so check the version first.
+				if (requireApiVersion("1.14.4") && file instanceof TExternalFile) return;
 				const selProp = this.settings.selectionProperty;
 				const selected = isFileSelected(this.app, file, selProp);
 				menu.addItem((item) => {
