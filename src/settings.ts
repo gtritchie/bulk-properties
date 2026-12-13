@@ -134,9 +134,12 @@ export class BulkPropertiesSettingTab extends PluginSettingTab {
 			// The framework skips re-rendering a control row that holds
 			// focus, so drop focus first or the revert won't reach the
 			// control the user just changed.
-			const active = this.containerEl.doc.activeElement;
-			if (active?.instanceOf(HTMLElement) && active === activeBefore) {
-				active.blur();
+			// Every focusable element type implements blur(); only the
+			// DOM typings, which return a bare Element, omit it.
+			const active = this.containerEl.doc.activeElement as
+				(Element & HTMLOrSVGElement) | null;
+			if (active === activeBefore) {
+				active?.blur();
 			}
 			this.update();
 			return;

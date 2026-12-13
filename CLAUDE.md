@@ -50,7 +50,10 @@ Entry point `src/main.ts` → bundled to `main.js` (CJS) by esbuild. Modules:
 
 - Property **names** come from a vault frontmatter scan (`getAllPropertyNames()`, `src/property-types.ts:3`), used both for settings autocomplete and as a guard. Property **types** are looked up by `detectPropertyType()` (`:82`) through `metadataTypeManager`, an undocumented internal API absent from `obsidian.d.ts`. It returns a default `"text"` widget for names it does not know, so the scanned name set gates the lookup — remove that guard and unknown properties silently pre-fill as Text. Detection only pre-fills the dropdown; the type stored in settings is the source of truth when editing.
 - Selection is vault-wide. There is no public API to scope it to the active Base view; `README.md:7` documents this as a known limitation.
-- `minAppVersion` is `1.13.0`, driven by the declarative settings API (`getSettingDefinitions()`, `setControlValue()`, `SettingTab.update()` in `src/settings.ts`) and `setDestructive()` (`src/confirm-modal.ts:35`, `src/remove-selection-property.ts:46`). Using an API newer than that (e.g. group `search`, page `displayValue`/`status`, all `@since 1.13.1`) means bumping `minAppVersion` and `versions.json` deliberately.
+- `minAppVersion` is `1.13.0`, driven by the declarative settings API (`getSettingDefinitions()`, `setControlValue()`, `SettingTab.update()` in `src/settings.ts`) and `setDestructive()` (`src/confirm-modal.ts:35`, `src/remove-selection-property.ts:46`). Using an API newer than that (e.g. group `search`, page `displayValue`/`status`, all `@since 1.13.1`) means guarding it with `requireApiVersion()`, or bumping `minAppVersion` and `versions.json` deliberately.
+- Files opened from outside the vault are `TExternalFile` (1.14.4), a `TFile` subclass, so they pass `instanceof TFile`. Anything that writes to a file received from a menu or event must exclude them, as the `file-menu` handler in `src/main.ts` does behind a `requireApiVersion()` guard.
+- Until `minAppVersion` is 1.16.0, don't use `instanceOf()` (deprecated) or `instanceof` on DOM nodes and events (fails across windows before 1.16.0).
+- `FileManager.trashFile()` resolves to `false` on failure from 1.15.1, and to `undefined` on success before that. Compare with `=== false`.
 
 ## Key constraints
 
