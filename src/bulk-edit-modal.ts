@@ -862,7 +862,13 @@ export class BulkEditModal extends Modal {
 		const result = await withProgress(
 			filesToDelete,
 			"Deleting",
-			(file) => this.app.fileManager.trashFile(file),
+			async (file) => {
+				// Strictly false: app versions before 1.15.1 resolve to
+				// undefined on success.
+				if (await this.app.fileManager.trashFile(file) === false) {
+					throw new Error("Obsidian could not move the note to the system trash");
+				}
+			},
 			1,
 		);
 
